@@ -285,6 +285,12 @@ def fastp_args(wc):
     return " ".join(str(x) for x in args)
 
 
+def rrna_align_reads(wc, input):
+    if is_paired_end(wc.SAMPLE):
+        return f"-1 {input.fq1} -2 {input.fq2}"
+    return f"-U {input.fq1}"
+
+
 ####
 ## Workflow output files (Rule all inputs)
 ####

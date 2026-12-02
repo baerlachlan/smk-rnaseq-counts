@@ -12,31 +12,55 @@ rule rrna_get:
 
 rule rrna_index:
     input:
-        fasta="resources/rdna.fa",
+        ref="resources/rdna.fa",
     output:
-        directory("resources/rrna_index/"),
+        multiext(
+            "resources/rrna_index/rdna",
+            ".1.bt2",
+            ".2.bt2",
+            ".3.bt2",
+            ".4.bt2",
+            ".rev.1.bt2",
+            ".rev.2.bt2",
+        ),
     log:
         "logs/rrna_index/rrna_index.log",
-    params:
-        extra="--genomeSAindexNbases 6",
     wrapper:
-        "v7.2.0/bio/star/index"
+        "v7.2.0/bio/bowtie2/build"
 
 
+## bowtie2 is used rather than STAR, as the rDNA reference is ~43 kb and has no introns.
+## STAR sizes its search windows for introns, which makes alignment of the many
+## non-rRNA reads to such a small reference extremely slow.
+## The bowtie2 alignment summary (output.log) reports the proportion of reads aligned
 rule rrna_align:
     input:
         unpack(align_inputs),
-        idx="resources/rrna_index/",
+        idx=multiext(
+            "resources/rrna_index/rdna",
+            ".1.bt2",
+            ".2.bt2",
+            ".3.bt2",
+            ".4.bt2",
+            ".rev.1.bt2",
+            ".rev.2.bt2",
+        ),
     output:
         aln=temp("results/rrna/bam/{SAMPLE}.unsorted.bam"),
         log="results/rrna/log/{SAMPLE}.log",
-        log_final="results/rrna/log/{SAMPLE}.log.final.out",
     log:
         "logs/rrna_align/{SAMPLE}.log",
     params:
-        extra=config["align"]["extra"],
-    wrapper:
-        "v7.2.0/bio/star/align"
+        index="resources/rrna_index/rdna",
+        reads=rrna_align_reads,
+        extra=config["rrna"]["align"]["extra"],
+    conda:
+        "../envs/bowtie2.yml"
+    shell:
+        """
+        (bowtie2 --threads {threads} -x {params.index} {params.reads} {params.extra} \
+        2> {output.log} | samtools view -b -o {output.aln} -) 2> {log}
+        """
 
 
 rule rrna_align_sort:

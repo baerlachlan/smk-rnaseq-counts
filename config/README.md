@@ -262,9 +262,18 @@ Runs selected RSeQC summaries using annotation-derived BED files.
 ```yaml
 rrna:
   activate: True
+  align:
+    extra: "--no-unal"
 ```
 
-Aligns reads to the bundled rDNA/rRNA reference with STAR and writes sorted, indexed BAM files under `results/rrna/bam/`.
+Aligns reads to the bundled rDNA/rRNA reference with bowtie2 and writes sorted, indexed BAM files under `results/rrna/bam/`.
+bowtie2's alignment summary, including the overall proportion of reads aligned to rDNA, is written to `results/rrna/log/{sample}.log`.
+
+`rrna.align.extra` sets the bowtie2 parameters for this alignment, independently of `align.extra`.
+`--no-unal` leaves unaligned reads out of the BAM, as most reads are not rRNA.
+
+bowtie2 is used rather than STAR because the rDNA reference is about 43 kb and has no introns.
+STAR sizes its search windows for introns, which makes alignment of the many non-rRNA reads to such a small reference extremely slow.
 
 ### Coverage
 

@@ -121,6 +121,10 @@ inner_distance:
 ## rRNA detection
 rrna:
   activate: False
+  align:
+    ## Extra params passed to bowtie2 when aligning to the rDNA reference
+    ## --no-unal leaves unaligned reads out of the BAM, as most reads are not rRNA
+    extra: "--no-unal"
 
 ## Genome coverage
 coverage:

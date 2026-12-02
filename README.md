@@ -120,7 +120,7 @@ The exact outputs depend on which modules are activated in `config/config.yaml`.
 | Junctions | `results/junctions/{sample}.adj.bed` |
 | RSeQC read distribution | `results/rseqc/read_distribution/{sample}.read_distribution.txt` |
 | RSeQC inner distance | `results/rseqc/inner_distance/{sample}.inner_distance.txt` |
-| rRNA alignment | `results/rrna/bam/{sample}.bam`, `results/rrna/bam/{sample}.bam.bai` |
+| rRNA alignment | `results/rrna/bam/{sample}.bam`, `results/rrna/bam/{sample}.bam.bai`, `results/rrna/log/` |
 | Coverage | `results/coverage/{sample}.coverage.summary` |
 
 By default, featureCounts runs for all three strandedness settings: unstranded, stranded, and reverse-stranded.
